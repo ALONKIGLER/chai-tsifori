@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.ssr/
+.env
+.env.local
+.env.*.local
+.qa/
+
+# Local machine metadata and environment files
+.DS_Store
+.env.*
+!.env.example
