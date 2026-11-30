@@ -10,3 +10,9 @@ dist/
 .DS_Store
 .env.*
 !.env.example
+
+playwright-report/
+test-results/
+
+# Original client screenshots: local archive only, never served or published
+media-source/

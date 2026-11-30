@@ -16,8 +16,16 @@ import {
   MapPin,
   Mail,
   ChevronDown,
+  Printer,
 } from "lucide-react";
 import QuoteForm from "./QuoteForm";
+import business from "./business.json";
+import {
+  AccessibleTransport,
+  FleetSection,
+  SafetySection,
+  NightSection,
+} from "./BusinessSections";
 import { services, faqs } from "./data";
 import { track } from "./analytics";
 const phone = "tel:+972508291077";
@@ -42,10 +50,10 @@ function Logo() {
     <span className="logo">
       <img
         className="logo-image"
-        src="/brand/logo.png?v=d502770fc1cd"
+        src="/brand/logo.png?v=8786b0097000"
         alt="ציפורי הסעות — Zipori Tours"
-        width={2172}
-        height={724}
+        width={1978}
+        height={795}
       />
     </span>
   );
@@ -63,7 +71,7 @@ function Call({
       href={phone}
       onClick={() => track("phone_clicked", { source })}
     >
-      <Phone size={18} />
+      <Phone aria-hidden="true" focusable="false" size={18} />
       {children}
     </a>
   );
@@ -83,7 +91,7 @@ function WhatsApp({
       rel="noreferrer"
       onClick={() => track("whatsapp_clicked", { source })}
     >
-      <MessageCircle size={19} />
+      <MessageCircle aria-hidden="true" focusable="false" size={19} />
       {children}
     </a>
   );
@@ -111,6 +119,13 @@ export default function App() {
       .forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
+  useEffect(() => {
+    if (menu)
+      document
+        .getElementById("navigation")
+        ?.querySelector<HTMLAnchorElement>("a")
+        ?.focus();
+  }, [menu]);
   return (
     <>
       <a className="skip-link" href="#main">
@@ -125,6 +140,16 @@ export default function App() {
             aria-label="ניווט ראשי"
             className={menu ? "nav open" : "nav"}
             id="navigation"
+            onBlur={(event) => {
+              if (
+                event.relatedTarget &&
+                !event.currentTarget.contains(
+                  event.relatedTarget as Node | null,
+                ) &&
+                event.relatedTarget !== menuRef.current
+              )
+                setMenu(false);
+            }}
             onKeyDown={(e) => {
               if (e.key === "Escape") {
                 setMenu(false);
@@ -149,17 +174,21 @@ export default function App() {
             aria-controls="navigation"
             onClick={() => setMenu(!menu)}
           >
-            {menu ? <X /> : <Menu />}
+            {menu ? (
+              <X aria-hidden="true" focusable="false" />
+            ) : (
+              <Menu aria-hidden="true" focusable="false" />
+            )}
           </button>
         </div>
       </header>
-      <main id="main">
-        <section id="home" className="hero">
+      <main id="main" tabIndex={-1}>
+        <section id="home" className="hero" tabIndex={-1}>
           <div className="container hero-grid">
             <div className="hero-copy">
               <span className="eyebrow">
                 <span />
-                ציפורי הסעות · חדרה והסביבה
+                ציפורי הסעות · מהשרון ועד חיפה
               </span>
               <h1>
                 הדרך שלכם.
@@ -182,7 +211,7 @@ export default function App() {
               </div>
               <div className="hero-foot">
                 <span className="tiny-line" />
-                מכל צורך ליעד. עם אנשים שאפשר לסמוך עליהם.
+                {business.areaHeadline}
               </div>
             </div>
             <div className="route-art" aria-hidden="true">
@@ -201,17 +230,17 @@ export default function App() {
                   className="road-dash"
                   d="M-80 470H165Q240 470 240 390V210Q240 130 320 130H620"
                 />
-                <circle cx="240" cy="322" r="37" fill="#d8f578" />
-                <circle cx="240" cy="322" r="13" fill="#163f35" />
+                <circle cx="240" cy="322" r="37" fill="#67b9e8" />
+                <circle cx="240" cy="322" r="13" fill="#123c60" />
                 <path
                   d="m393 107 21 23-21 23"
-                  stroke="#d8f578"
+                  stroke="#67b9e8"
                   strokeWidth="6"
                 />
               </svg>
               <div className="route-card">
                 <span className="route-icon">
-                  <MapPin />
+                  <MapPin aria-hidden="true" focusable="false" />
                 </span>
                 <div>
                   <strong>מכאן, לכל דרך שלכם.</strong>
@@ -236,7 +265,7 @@ export default function App() {
               const I = Icon as typeof Clock3;
               return (
                 <div className="benefit" key={String(title)}>
-                  <I size={27} />
+                  <I aria-hidden="true" focusable="false" size={27} />
                   <div>
                     <strong>{String(title)}</strong>
                     <span>{String(sub)}</span>
@@ -246,7 +275,7 @@ export default function App() {
             })}
           </div>
         </section>
-        <section className="section" id="services">
+        <section className="section" id="services" tabIndex={-1}>
           <div className="container">
             <div className="section-heading">
               <div>
@@ -269,11 +298,14 @@ export default function App() {
                     data-service={service.title}
                   >
                     <span className="service-icon">
-                      <Icon size={26} />
+                      <Icon aria-hidden="true" focusable="false" size={26} />
                     </span>
                     <h3>{service.title}</h3>
                     <p>{service.text}</p>
-                    <a href="#contact" aria-label={`לתיאום ${service.title}`}>
+                    <a
+                      href="#contact"
+                      aria-label={`נדבר על ההסעה שלכם — ${service.title}`}
+                    >
                       נדבר על ההסעה שלכם
                     </a>
                   </article>
@@ -282,6 +314,7 @@ export default function App() {
             </div>
           </div>
         </section>
+        <AccessibleTransport />
         <section className="public-section">
           <div className="container public-grid">
             <div>
@@ -317,7 +350,7 @@ export default function App() {
               ].map(([title, text]) => (
                 <div key={title}>
                   <span>
-                    <Check size={19} />
+                    <Check aria-hidden="true" focusable="false" size={19} />
                   </span>
                   <div>
                     <h3>{title}</h3>
@@ -328,31 +361,28 @@ export default function App() {
             </div>
           </div>
         </section>
-        <section id="about" className="section about-section">
+        <section id="about" className="section about-section" tabIndex={-1}>
           <div className="container about-grid">
             <div>
               <span className="eyebrow">נעים להכיר, ציפורי הסעות</span>
-              <h2>ניסיון, מקצועיות ושירות אישי בכל נסיעה</h2>
+              <h2>ניהול אישי. אחריות מקצועית.</h2>
               <p>
-                ציפורי הסעות, בהנהלת חי ציפורי, מספקת שירותי הסעות בחדרה והסביבה
-                למגוון לקוחות במגזר הציבורי, העסקי והפרטי.
+                ציפורי הסעות, בניהולם המשותף של חיים ציפורי ודורון ציפורי, מספקת
+                פתרונות תחבורה והסעות למגזר הציבורי, העסקי והפרטי.
               </p>
               <p>
-                החברה שמה דגש על שירות אישי, מקצועיות, נוחות הנוסעים והתאמת
-                פתרונות התחבורה לצרכים של כל לקוח.
+                החברה משלבת ניהול אישי, מקצועיות תפעולית וניהול פיננסי מסודר,
+                תוך הקפדה על איכות השירות, נוחות הנוסעים ובטיחותם.
               </p>
-              <p>
-                בין אם מדובר בהסעה חד־פעמית, אירוע מיוחד או מערך הסעות קבוע,
-                אנחנו כאן כדי לעזור לכם להגיע ליעד.
-              </p>
+              <p>{business.areaDescription}</p>
               <div className="signature">
                 <span className="signature-line" />
-                <strong>חי ציפורי</strong>
-                <span>הבעלים, והאיש שלכם לדרך</span>
+                <strong>חיים ציפורי ודורון ציפורי</strong>
+                <span>ניהול משותף, שירות אישי</span>
               </div>
             </div>
             <div className="why">
-              <Route size={38} />
+              <Route aria-hidden="true" focusable="false" size={38} />
               <h3>למה נוסעים איתנו?</h3>
               <ul>
                 {[
@@ -364,7 +394,7 @@ export default function App() {
                   "דגש על נוחות ובטיחות",
                 ].map((t) => (
                   <li key={t}>
-                    <Check size={18} />
+                    <Check aria-hidden="true" focusable="false" size={18} />
                     {t}
                   </li>
                 ))}
@@ -372,7 +402,10 @@ export default function App() {
             </div>
           </div>
         </section>
-        <section id="faq" className="section faq-section">
+        <FleetSection />
+        <SafetySection />
+        <NightSection />
+        <section id="faq" className="section faq-section" tabIndex={-1}>
           <div className="container faq-grid">
             <div>
               <span className="eyebrow">טוב לדעת לפני שיוצאים</span>
@@ -389,7 +422,11 @@ export default function App() {
                 <details key={question}>
                   <summary>
                     {question}
-                    <ChevronDown size={19} />
+                    <ChevronDown
+                      aria-hidden="true"
+                      focusable="false"
+                      size={19}
+                    />
                   </summary>
                   <p>{answer}</p>
                 </details>
@@ -397,7 +434,7 @@ export default function App() {
             </div>
           </div>
         </section>
-        <section id="contact" className="section contact-section">
+        <section id="contact" className="section contact-section" tabIndex={-1}>
           <div className="container contact-grid">
             <div className="contact-copy">
               <span className="eyebrow">הדרך מתחילה בשיחה</span>
@@ -416,24 +453,46 @@ export default function App() {
                 href={phone}
                 onClick={() => track("phone_clicked", { source: "contact" })}
               >
-                <Phone size={23} />
+                <Phone aria-hidden="true" focusable="false" size={23} />
                 <b dir="ltr">050-8291077</b>
               </a>
               <span className="contact-name">
-                חי ציפורי · זמינים עבורכם 24/7
+                ציפורי הסעות · זמינים עבורכם 24/7
               </span>
               <div className="contact-links">
                 <WhatsApp source="contact" />
                 <a
+                  href="tel:+972505743135"
+                  onClick={() =>
+                    track("phone_clicked", { source: "contact_doron" })
+                  }
+                >
+                  <Phone aria-hidden="true" focusable="false" size={19} />
+                  <span>
+                    דורון ציפורי: <bdi dir="ltr">050-5743135</bdi>
+                  </span>
+                </a>
+                <span>
+                  <Printer aria-hidden="true" focusable="false" size={19} />
+                  <span>
+                    פקס: <bdi dir="ltr">04-6336522</bdi>
+                  </span>
+                </span>
+                <a
                   href="mailto:ziporitours@gmail.com"
                   onClick={() => track("email_clicked", { source: "contact" })}
                 >
-                  <Mail size={19} />
+                  <Mail aria-hidden="true" focusable="false" size={19} />
                   ziporitours@gmail.com
                 </a>
                 <span>
-                  <MapPin size={19} />
-                  חדרה והסביבה
+                  <MapPin aria-hidden="true" focusable="false" size={19} />
+                  <span>
+                    אזור פעילות מרכזי: {business.centralArea}
+                    <small className="destination-note">
+                      יעדי נסיעה בכל רחבי הארץ
+                    </small>
+                  </span>
                 </span>
               </div>
               <div className="contact-route" aria-hidden="true">
@@ -470,6 +529,17 @@ export default function App() {
               >
                 050-8291077
               </a>
+              <a
+                href="tel:+972505743135"
+                onClick={() =>
+                  track("phone_clicked", { source: "footer_doron" })
+                }
+              >
+                דורון ציפורי: <bdi dir="ltr">050-5743135</bdi>
+              </a>
+              <span>
+                פקס: <bdi dir="ltr">04-6336522</bdi>
+              </span>
               <WhatsApp source="footer" />
               <a
                 href="mailto:ziporitours@gmail.com"
@@ -477,7 +547,8 @@ export default function App() {
               >
                 ziporitours@gmail.com
               </a>
-              <span>חדרה והסביבה · זמינות 24/7</span>
+              <span>אזור פעילות מרכזי: {business.centralArea}</span>
+              <span>יעדי נסיעה בכל רחבי הארץ · זמינות 24/7</span>
             </div>
           </div>
           <div className="footer-bottom">
@@ -485,12 +556,21 @@ export default function App() {
               © {new Date().getFullYear()} ציפורי הסעות. כל הזכויות שמורות.
             </span>
             <span>
-              עיצוב ופיתוח האתר: <a href="mailto:kiglerr@gmail.com">אלון קיגלר</a>
+              עיצוב ופיתוח האתר:{" "}
+              <a href="mailto:kiglerr@gmail.com">אלון קיגלר</a>
             </span>
           </div>
         </div>
+        <div className="container footer-accessibility">
+          <a href="/accessibility/">הצהרת נגישות</a>
+          <a href="/privacy/">מדיניות פרטיות</a>
+        </div>
       </footer>
-      <div className="mobile-actions">
+      <div
+        className="mobile-actions"
+        role="navigation"
+        aria-label="פעולות התקשרות מהירות"
+      >
         <Call source="mobile_bar">התקשרו עכשיו</Call>
         <WhatsApp source="mobile_bar" />
       </div>
